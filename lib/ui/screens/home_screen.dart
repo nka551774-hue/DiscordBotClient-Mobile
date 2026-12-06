@@ -752,14 +752,18 @@ class _HomeScreenState extends State<HomeScreen>
                           Transform.translate(
                             offset: Offset(chatOffset, 0),
                             child: DecoratedBox(
-                              decoration: const BoxDecoration(
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Color(0x88000000),
-                                    blurRadius: 20,
-                                    offset: Offset(-4, 0),
-                                  ),
-                                ],
+                              // Edge shadow only while sliding: at rest it
+                              // bled into the status / gesture bar areas.
+                              decoration: BoxDecoration(
+                                boxShadow: v.abs() < 0.001
+                                    ? null
+                                    : const [
+                                        BoxShadow(
+                                          color: Color(0x88000000),
+                                          blurRadius: 20,
+                                          offset: Offset(-4, 0),
+                                        ),
+                                      ],
                               ),
                               child: Stack(
                                 children: [
