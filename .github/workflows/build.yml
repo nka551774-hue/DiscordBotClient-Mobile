@@ -196,18 +196,20 @@ jobs:
       - name: Create / Update Latest Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.10.19
+          tag_name: v1.10.20
           make_latest: true
-          name: "DiscordBotClient Mobile v1.10.19 (Android APK & iOS IPA)"
+          name: "DiscordBotClient Mobile v1.10.20 (Android APK & iOS IPA)"
           body: |
             ## ⬇️ 下載
-            - **Android（arm64，推薦）**：[DiscordBotClient-arm64-v8a.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.19/DiscordBotClient-arm64-v8a.apk)
-            - **Android（通用版）**：[DiscordBotClient-universal.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.19/DiscordBotClient-universal.apk)
-            - **iOS**：[DiscordBotClient-ios.ipa](https://github.com/${{ github.repository }}/releases/download/v1.10.19/DiscordBotClient-ios.ipa)
+            - **Android（arm64，推薦）**：[DiscordBotClient-arm64-v8a.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.20/DiscordBotClient-arm64-v8a.apk)
+            - **Android（通用版）**：[DiscordBotClient-universal.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.20/DiscordBotClient-universal.apk)
+            - **iOS**：[DiscordBotClient-ios.ipa](https://github.com/${{ github.repository }}/releases/download/v1.10.20/DiscordBotClient-ios.ipa)
 
-            ### v1.10.19 更新內容
-            - **聊天更順**：沒有變動的訊息不再重建，收到其他頻道的訊息或事件時，目前畫面上的訊息會直接沿用，捲動與輸入更流暢、更省電。
-            - **頻道列表**：依官方數值，頻道列高度 36（上下內距 8）、語音頻道中的使用者列高度 36、頭像 24。
+            ### v1.10.20 更新內容
+            - **選單與設定**：長按選單、訊息選單與設定頁改用官方列表樣式：列高 60、內距 12、圖示 32、文字 16pt 半粗體、分隔線縮排 56、卡片圓角 16。
+            - **成員列表**：依官方數值，分組間距 24、標題 14pt 半粗體、名稱 16pt 半粗體、頭像 32。
+            - **頻道詳情**：依官方間距（上方 24、左右 16、按鈕列上方 20），頻道主題最多顯示 3 行。
+            - **發佈方式**：之後只在需要時才發佈新版本。
 
           files: release-assets/*
           draft: false
