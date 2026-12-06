@@ -196,18 +196,17 @@ jobs:
       - name: Create / Update Latest Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.10.22
+          tag_name: v1.10.23
           make_latest: true
-          name: "DiscordBotClient Mobile v1.10.22 (Android APK & iOS IPA)"
+          name: "DiscordBotClient Mobile v1.10.23 (Android APK & iOS IPA)"
           body: |
             ## ⬇️ 下載
-            - **Android（arm64，推薦）**：[DiscordBotClient-arm64-v8a.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.22/DiscordBotClient-arm64-v8a.apk)
-            - **Android（通用版）**：[DiscordBotClient-universal.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.22/DiscordBotClient-universal.apk)
-            - **iOS**：[DiscordBotClient-ios.ipa](https://github.com/${{ github.repository }}/releases/download/v1.10.22/DiscordBotClient-ios.ipa)
+            - **Android（arm64，推薦）**：[DiscordBotClient-arm64-v8a.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.23/DiscordBotClient-arm64-v8a.apk)
+            - **Android（通用版）**：[DiscordBotClient-universal.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.23/DiscordBotClient-universal.apk)
+            - **iOS**：[DiscordBotClient-ios.ipa](https://github.com/${{ github.repository }}/releases/download/v1.10.23/DiscordBotClient-ios.ipa)
 
-            ### v1.10.22 更新內容
-            - **移除「訊息」分頁**：底部恢復為「伺服器 / 通知 / 你」，私訊從伺服器列最上方的私訊按鈕進入。
-            - **修正畫面邊緣露出**：打開頻道時左邊不再露出前一個畫面，滑開頻道時右邊不再漏出一條，上下維持滿版。
+            ### v1.10.23 更新內容
+            - **修正頻道上下色塊**：完全進入頻道時，頂端狀態列與底部手勢列不再出現較暗的色塊；聊天面板的邊緣陰影只在滑動時顯示。
 
           files: release-assets/*
           draft: false
