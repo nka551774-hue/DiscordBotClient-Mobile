@@ -84,10 +84,16 @@ TickerFuture springTo(
   SpringDescription spring, {
   double velocity = 0,
 }) {
-  return controller.animateWith(
+  final future = controller.animateWith(
     SpringSimulation(spring, controller.value, target, velocity,
         tolerance: reanimatedRest),
   );
+  // The spring stops within the rest threshold of the target; land exactly on
+  // it, or a panel stays a few pixels off its edge (visible sliver).
+  future.then((_) {
+    if (controller.value != target) controller.value = target;
+  });
+  return future;
 }
 
 /// Official iOS press feedback: scales down while pressed (ON_PRESS_SPRING),

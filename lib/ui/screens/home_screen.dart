@@ -695,7 +695,7 @@ class _HomeScreenState extends State<HomeScreen>
                           details.globalPosition.dx < w - 44) {
                         return;
                       }
-                      if ((ctrl.selectedChannel == null || _homeTab > 1) &&
+                      if ((ctrl.selectedChannel == null || _homeTab != 0) &&
                           _panelCtrl.value <= -0.95 &&
                           dx < 0) {
                         return;
@@ -1329,9 +1329,8 @@ class _HomeScreenState extends State<HomeScreen>
       children: [
         Expanded(
           child: switch (_homeTab) {
-            1 => Container(color: p.sidebarBg, child: _buildDmPanel(ctrl, p)),
-            2 => _buildNotificationsPage(ctrl, p),
-            3 => YouProfilePage(controller: ctrl),
+            1 => _buildNotificationsPage(ctrl, p),
+            2 => YouProfilePage(controller: ctrl),
             _ => homeBody,
           },
         ),
@@ -1345,10 +1344,6 @@ class _HomeScreenState extends State<HomeScreen>
   Widget _buildBottomTabBar(BotClientController ctrl, DiscordPalette p) {
     final acc = ctrl.activeAccount;
     final badgeCount = ctrl.unreadNotificationCount;
-    final hasUnreadDms =
-        ctrl.dmChannels.any((c) => ctrl.unreadChannelIds.contains(c.id));
-    final dmUnreadCount =
-        ctrl.dmChannels.fold<int>(0, (n, c) => n + ctrl.mentionCount(c.id));
 
     Widget tab({
       required int index,
@@ -1361,12 +1356,7 @@ class _HomeScreenState extends State<HomeScreen>
         child: InkWell(
           onTap: () {
             HapticFeedback.selectionClick();
-            if (index == 2) ctrl.markNotificationsRead();
-            if (index == 1) ctrl.selectDmMode();
-            // Back from Messages: Servers shows the last server again.
-            if (index == 0 && _homeTab != 0 && ctrl.selectedGuildId == null) {
-              ctrl.flipDmAndServer();
-            }
+            if (index == 1) ctrl.markNotificationsRead();
             setState(() => _homeTab = index);
           },
           onLongPress: onLongPress,
@@ -1447,24 +1437,13 @@ class _HomeScreenState extends State<HomeScreen>
             tab(
               index: 1,
               icon: badged(
-                DiscordGlyph(DiscordGlyphType.chat,
-                    size: 23,
-                    color: _homeTab == 1 ? p.textPrimary : p.textMuted),
-                count: dmUnreadCount,
-                dot: hasUnreadDms,
-              ),
-              label: tr('訊息'),
-            ),
-            tab(
-              index: 2,
-              icon: badged(
                 const Icon(Icons.notifications_rounded),
                 count: badgeCount,
               ),
               label: tr('通知'),
             ),
             tab(
-              index: 3,
+              index: 2,
               icon: acc == null
                   ? const Icon(Icons.person_rounded)
                   : Stack(
@@ -1475,7 +1454,7 @@ class _HomeScreenState extends State<HomeScreen>
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: _homeTab == 3
+                              color: _homeTab == 2
                                   ? p.textPrimary
                                   : Colors.transparent,
                               width: 1.5,
