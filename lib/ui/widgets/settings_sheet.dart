@@ -555,7 +555,15 @@ class DiscordSettingsScreen extends StatelessWidget {
             backgroundColor: p.profileBg,
             title: Text(tr('設定')),
           ),
-          body: ListView(
+          // Official TableRow metrics for every settings row.
+          body: ListTileTheme(
+            data: const ListTileThemeData(
+              minTileHeight: 60,
+              contentPadding: EdgeInsets.symmetric(horizontal: 12),
+              minLeadingWidth: 32,
+              horizontalTitleGap: 12,
+            ),
+            child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
               _groupLabel(p, tr('帳號設定')),
@@ -564,7 +572,10 @@ class DiscordSettingsScreen extends StatelessWidget {
                   leading:
                       Icon(Icons.swap_horiz_rounded, color: p.textSecondary),
                   title: Text(tr('切換帳號'),
-                      style: TextStyle(color: p.textPrimary, fontSize: 15)),
+                      style: TextStyle(
+                          color: p.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600)),
                   trailing:
                       Icon(Icons.chevron_right, color: p.textMuted, size: 20),
                   onTap: () => showSwitchAccountsSheet(context, controller),
@@ -574,7 +585,10 @@ class DiscordSettingsScreen extends StatelessWidget {
                   leading: Icon(Icons.person_search_rounded,
                       color: p.textSecondary),
                   title: Text(tr('查詢使用者'),
-                      style: TextStyle(color: p.textPrimary, fontSize: 15)),
+                      style: TextStyle(
+                          color: p.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600)),
                   trailing:
                       Icon(Icons.chevron_right, color: p.textMuted, size: 20),
                   onTap: () => showUserLookupDialog(context, controller),
@@ -587,7 +601,10 @@ class DiscordSettingsScreen extends StatelessWidget {
                   leading:
                       Icon(Icons.language_rounded, color: p.textSecondary),
                   title: Text('Language / 語言 / 言語',
-                      style: TextStyle(color: p.textPrimary, fontSize: 15)),
+                      style: TextStyle(
+                          color: p.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600)),
                   subtitle: Text(
                     AppLanguage.options[AppLanguage.current.value] ?? '',
                     style: TextStyle(color: p.textMuted, fontSize: 12.5),
@@ -622,7 +639,10 @@ class DiscordSettingsScreen extends StatelessWidget {
                   leading:
                       Icon(Icons.dark_mode_outlined, color: p.textSecondary),
                   title: Text(tr('外觀主題'),
-                      style: TextStyle(color: p.textPrimary, fontSize: 15)),
+                      style: TextStyle(
+                          color: p.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600)),
                   subtitle: Text(
                     _themeLabels[eco.theme] ?? 'Ash',
                     style: TextStyle(color: p.textMuted, fontSize: 12.5),
@@ -669,7 +689,10 @@ class DiscordSettingsScreen extends StatelessWidget {
                   leading:
                       Icon(Icons.extension_rounded, color: p.brandColor),
                   title: Text(tr('Vencord 插件 (Plugins)'),
-                      style: TextStyle(color: p.textPrimary, fontSize: 15)),
+                      style: TextStyle(
+                          color: p.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600)),
                   subtitle: Text(
                     trf('已啟用 {0} / {1} 個內建與自訂外掛', [controller.vencord.allPlugins.where((pl) => controller.vencord.isPluginEnabled(pl.name)).length, controller.vencord.allPlugins.length]),
                     style: TextStyle(color: p.textMuted, fontSize: 12.5),
@@ -691,7 +714,10 @@ class DiscordSettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: Icon(Icons.palette_outlined, color: p.textSecondary),
                   title: Text(tr('Vencord 主題與 QuickCSS'),
-                      style: TextStyle(color: p.textPrimary, fontSize: 15)),
+                      style: TextStyle(
+                          color: p.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600)),
                   subtitle: Text(
                     tr('Online Themes 連結與 CSS 變數即時套用'),
                     style: TextStyle(color: p.textMuted, fontSize: 12.5),
@@ -714,7 +740,10 @@ class DiscordSettingsScreen extends StatelessWidget {
                   leading:
                       Icon(Icons.sync_alt_rounded, color: p.textSecondary),
                   title: Text(tr('Vencord 設定備份與同步'),
-                      style: TextStyle(color: p.textPrimary, fontSize: 15)),
+                      style: TextStyle(
+                          color: p.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600)),
                   subtitle: Text(
                     tr('相容電腦版 vencord-settings-backup.json 匯出與匯入'),
                     style: TextStyle(color: p.textMuted, fontSize: 12.5),
@@ -793,6 +822,7 @@ class DiscordSettingsScreen extends StatelessWidget {
                 ),
               ]),
             ],
+          ),
           ),
         );
       },
@@ -1015,7 +1045,10 @@ Widget _statusTile(
       borderColor: p.sidebarBg,
       borderWidth: 2,
     ),
-    title: Text(label, style: TextStyle(color: p.textPrimary, fontSize: 15)),
+    title: Text(label, style: TextStyle(
+                          color: p.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600)),
     trailing: Icon(
       selected ? Icons.radio_button_checked : Icons.radio_button_off,
       color: selected ? DiscordPalette.blurple : p.textMuted,

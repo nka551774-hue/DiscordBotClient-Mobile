@@ -443,14 +443,16 @@ class _MessageTileState extends State<MessageTile> {
       if (out.isNotEmpty) out.add(const SizedBox(height: 10));
       final rows = <Widget>[];
       for (var i = 0; i < g.length; i++) {
-        if (i > 0) rows.add(Divider(height: 1, color: palette.border));
+        if (i > 0) {
+          rows.add(Divider(height: 1, indent: 56, color: palette.border));
+        }
         rows.add(g[i]);
       }
       out.add(Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: palette.elevatedBg,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: rows),
       ));
@@ -467,14 +469,18 @@ class _MessageTileState extends State<MessageTile> {
   }) {
     final color = danger ? DiscordPalette.danger : widget.palette.textPrimary;
     return ListTile(
-      dense: true,
-      leading: Icon(icon, color: color, size: 20),
+      minTileHeight: 60,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+      minLeadingWidth: 32,
+      horizontalTitleGap: 12,
+      leading: SizedBox(
+          width: 32, child: Icon(icon, color: color, size: 24)),
       title: Text(
         label,
         style: TextStyle(
           color: color,
-          fontSize: 14.5,
-          fontWeight: FontWeight.w500,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
         ),
       ),
       onTap: () {

@@ -924,24 +924,28 @@ class _HomeScreenState extends State<HomeScreen>
                         if (i > 0)
                           Divider(
                               height: 1,
-                              indent: 52,
-                              color: p.border.withAlpha(120)),
+                              indent: 56, // TABLE_ROW_DIVIDER_PADDING
+                              color: p.border),
                         InkWell(
                           onTap: () {
                             Navigator.pop(ctx);
                             group[i].$3();
                           },
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 14),
+                          // TABLE_ROW_HEIGHT 60, padding 12, icon box 32.
+                          child: Container(
+                            constraints: const BoxConstraints(minHeight: 60),
+                            padding: const EdgeInsets.all(12),
                             child: Row(
                               children: [
-                                Icon(group[i].$1,
-                                    size: 22,
-                                    color: group[i].$4
-                                        ? DiscordPalette.danger
-                                        : p.textPrimary),
-                                const SizedBox(width: 14),
+                                SizedBox(
+                                  width: 32,
+                                  child: Icon(group[i].$1,
+                                      size: 24,
+                                      color: group[i].$4
+                                          ? DiscordPalette.danger
+                                          : p.textPrimary),
+                                ),
+                                const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
                                     group[i].$2,
@@ -949,7 +953,7 @@ class _HomeScreenState extends State<HomeScreen>
                                       color: group[i].$4
                                           ? DiscordPalette.danger
                                           : p.textPrimary,
-                                      fontSize: 15.5,
+                                      fontSize: 16,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),

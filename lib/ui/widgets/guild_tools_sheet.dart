@@ -473,16 +473,18 @@ class _ChannelDetailsSidePanelState extends State<ChannelDetailsSidePanel> {
                             'RoleColorEverywhere', 'roleHeaders', true) &&
                         bucket.color != null;
                 return [
+                  // USERS_LIST_PADDING_BETWEEN_SECTIONS 24, bottom 8, text 18.
                   Padding(
-                    padding: const EdgeInsets.only(top: 14, bottom: 4),
+                    padding: const EdgeInsets.only(top: 24, bottom: 8),
                     child: Text(
                       '${bucket.title} — ${bucket.members.length}',
                       style: TextStyle(
                         color: colorHeader
                             ? Color(0xFF000000 | bucket.color!)
                             : p.textMuted,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                        height: 18 / 14,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -954,7 +956,7 @@ class _ChannelDetailsSidePanelState extends State<ChannelDetailsSidePanel> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: nameColor,
-                  fontSize: 15,
+                  fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
               ),
