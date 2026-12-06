@@ -270,17 +270,20 @@ jobs:
       - name: Create / Update Latest Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.10.23
+          tag_name: v1.10.24
           make_latest: true
-          name: "DiscordBotClient Mobile v1.10.23 (Android APK & iOS IPA)"
+          name: "DiscordBotClient Mobile v1.10.24 (Android APK & iOS IPA)"
           body: |
             ## ⬇️ 下載
-            - **Android（arm64，推薦）**：[DiscordBotClient-arm64-v8a.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.23/DiscordBotClient-arm64-v8a.apk)
-            - **Android（通用版）**：[DiscordBotClient-universal.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.23/DiscordBotClient-universal.apk)
-            - **iOS**：[DiscordBotClient-ios.ipa](https://github.com/${{ github.repository }}/releases/download/v1.10.23/DiscordBotClient-ios.ipa)
+            - **Android（arm64，推薦）**：[DiscordBotClient-arm64-v8a.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.24/DiscordBotClient-arm64-v8a.apk)
+            - **Android（通用版）**：[DiscordBotClient-universal.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.24/DiscordBotClient-universal.apk)
+            - **iOS**：[DiscordBotClient-ios.ipa](https://github.com/${{ github.repository }}/releases/download/v1.10.24/DiscordBotClient-ios.ipa)
 
-            ### v1.10.23 更新內容
-            - **修正頻道上下色塊**：完全進入頻道時，頂端狀態列與底部手勢列不再出現較暗的色塊；聊天面板的邊緣陰影只在滑動時顯示。
+            ### v1.10.24 更新內容
+            - **機器人用你的聲音說話**：在語音頻道取消靜音後，會用手機麥克風收音並由機器人送出（第一次會要求麥克風權限）。
+            - **支援 DAVE 端對端加密**：一般語音頻道與通話也能說話，不再只限舞台頻道。
+            - **個人資料顯示狀態**：點開其他人的個人資料會顯示線上狀態與正在進行的活動，並即時更新（需開啟 Presence Intent）。
+            - 目前機器人只會說、不會播放其他人的聲音；Android 鎖屏時收音可能中斷。
 
           files: release-assets/*
           draft: false
