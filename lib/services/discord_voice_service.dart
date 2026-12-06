@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart' show SecretKeyData;
 import 'package:cryptography/dart.dart' show DartAesGcm;
 
+import 'dave_native.dart';
 import 'voice_mic_sender.dart';
 
 /// Connects to Discord's Voice Gateway v8 (`wss://<endpoint>/?v=8`) + UDP IP Discovery
@@ -57,6 +58,13 @@ class DiscordVoiceService {
   bool _micWanted = false;
   VoiceMicSender? _mic;
 
+  // DAVE (MLS end-to-end encryption), see https://daveprotocol.com
+  String? _channelId;
+  DaveSession? _dave;
+  int _daveVersion = 0;
+  Uint8List? _externalSender;
+  final Map<int, int> _davePending = <int, int>{};
+
   DiscordVoiceService({
     required this.onSpeakingChanged,
     required this.onVoicePingUpdated,
@@ -71,11 +79,13 @@ class DiscordVoiceService {
     required String sessionId,
     required String voiceToken,
     required String endpoint,
+    required String channelId,
   }) async {
     if (_disposed) return;
     await disconnect(notify: false);
 
     _guildId = guildId;
+    _channelId = channelId;
     _userId = userId;
     _sessionId = sessionId;
     _voiceToken = voiceToken;
@@ -105,7 +115,12 @@ class DiscordVoiceService {
   }
 
   void _onFrame(dynamic raw) {
-    if (_disposed || raw is! String) return;
+    if (_disposed) return;
+    if (raw is List<int>) {
+      _onBinary(raw is Uint8List ? raw : Uint8List.fromList(raw));
+      return;
+    }
+    if (raw is! String) return;
     Map<String, dynamic> pkt;
     try {
       pkt = jsonDecode(raw) as Map<String, dynamic>;
@@ -156,6 +171,9 @@ class DiscordVoiceService {
               .toList());
           _mode = d['mode']?.toString();
         }
+        if (d is Map<String, dynamic>) {
+          _daveInit((d['dave_protocol_version'] as num?)?.toInt() ?? 0);
+        }
         onConnectionChanged(true);
         _syncMic();
         break;
@@ -199,7 +217,132 @@ class DiscordVoiceService {
           }
         }
         break;
+
+      case 21: // DAVE_PROTOCOL_PREPARE_TRANSITION
+        if (d is Map<String, dynamic>) {
+          _davePrepare((d['transition_id'] as num?)?.toInt() ?? 0,
+              (d['protocol_version'] as num?)?.toInt() ?? 0);
+        }
+        break;
+
+      case 22: // DAVE_PROTOCOL_EXECUTE_TRANSITION
+        if (d is Map<String, dynamic>) {
+          _daveExecute((d['transition_id'] as num?)?.toInt() ?? 0);
+        }
+        break;
+
+      case 24: // DAVE_PROTOCOL_PREPARE_EPOCH
+        // Epoch 1 = a new MLS group: start over and send a key package.
+        if (d is Map<String, dynamic> && (d['epoch'] as num?)?.toInt() == 1) {
+          _daveReinit((d['protocol_version'] as num?)?.toInt() ?? 0);
+        }
+        break;
     }
+  }
+
+  // DAVE flow mirrors libdave's samples/typescript/DaveSessionManager.ts.
+
+  void _daveInit(int version) {
+    if (version > 0) {
+      _daveReinit(version);
+    } else {
+      _davePrepare(0, 0);
+    }
+  }
+
+  void _daveReinit(int version) {
+    final uid = _userId, ch = _channelId;
+    if (version <= 0 || uid == null || ch == null) return;
+    _daveVersion = version;
+    final s = _dave;
+    if (s != null) {
+      s.reinit(version, uid, ch);
+    } else {
+      final created = DaveSession.create(version, uid, ch);
+      _dave = created;
+      final sender = _externalSender;
+      if (created != null && sender != null) created.setExternalSender(sender);
+    }
+    _sendKeyPackage();
+  }
+
+  void _sendKeyPackage() {
+    final kp = _dave?.createKeyPackage();
+    if (kp != null) _sendBinary(26, kp); // MLS_KEY_PACKAGE
+  }
+
+  void _davePrepare(int transitionId, int version) {
+    _dave?.prepareTransition(transitionId, version);
+    if (transitionId == 0) {
+      _daveVersion = version;
+    } else {
+      _davePending[transitionId] = version;
+      _sendJson({
+        'op': 23, // DAVE_PROTOCOL_READY_FOR_TRANSITION
+        'd': {'transition_id': transitionId},
+      });
+    }
+  }
+
+  void _daveExecute(int transitionId) {
+    _dave?.executeTransition(transitionId);
+    final v = _davePending.remove(transitionId);
+    if (v != null) _daveVersion = v;
+  }
+
+  /// Binary frames: [seq u16][opcode u8][payload].
+  void _onBinary(Uint8List msg) {
+    if (msg.length < 3) return;
+    _lastSeq = ByteData.sublistView(msg).getUint16(0);
+    final op = msg[2];
+    final payload = Uint8List.sublistView(msg, 3);
+    final s = _dave;
+    switch (op) {
+      case 25: // MLS_EXTERNAL_SENDER_PACKAGE
+        _externalSender = Uint8List.fromList(payload);
+        s?.setExternalSender(payload);
+        break;
+      case 27: // MLS_PROPOSALS: [op type u8][proposals]
+        if (s == null || payload.isEmpty) return;
+        final commitWelcome =
+            s.processProposals(payload[0], Uint8List.sublistView(payload, 1));
+        if (commitWelcome != null) _sendBinary(28, commitWelcome);
+        break;
+      case 29: // MLS_ANNOUNCE_COMMIT_TRANSITION: [transition u16][commit]
+      case 30: // MLS_WELCOME: [transition u16][welcome]
+        if (s == null || payload.length < 2) return;
+        final tid = ByteData.sublistView(payload).getUint16(0);
+        final body = Uint8List.sublistView(payload, 2);
+        if (op == 29) {
+          final rc = s.processCommit(body);
+          if (rc == 1) {
+            _davePrepare(tid, s.protocolVersion);
+          } else if (rc < 0) {
+            _invalidCommitWelcome(tid);
+            _daveInit(s.protocolVersion);
+          }
+        } else if (s.processWelcome(body)) {
+          _davePrepare(tid, s.protocolVersion);
+        } else {
+          _invalidCommitWelcome(tid);
+          _sendKeyPackage();
+        }
+        break;
+    }
+  }
+
+  void _invalidCommitWelcome(int transitionId) => _sendJson({
+        'op': 31, // MLS_INVALID_COMMIT_WELCOME
+        'd': {'transition_id': transitionId},
+      });
+
+  void _sendBinary(int op, Uint8List payload) {
+    final frame = Uint8List(payload.length + 1);
+    frame[0] = op;
+    frame.setRange(1, frame.length, payload);
+    try {
+      _ws?.add(frame);
+    } catch (_) {}
   }
 
   void _sendIdentify() {
@@ -210,7 +353,7 @@ class DiscordVoiceService {
         'user_id': _userId,
         'session_id': _sessionId,
         'token': _voiceToken,
-        'max_dave_protocol_version': 0,
+        'max_dave_protocol_version': DaveNative.maxProtocolVersion,
       },
     });
   }
@@ -317,8 +460,6 @@ class DiscordVoiceService {
   }
 
   void _syncMic({bool forceOff = false}) {
-    // shortcut: no DAVE (E2EE) yet, so Discord only accepts this where it
-    // doesn't require DAVE (Stage channels); phase 2 adds libdave.
     final ready = !forceOff &&
         _micWanted &&
         !_disposed &&
@@ -367,8 +508,16 @@ class DiscordVoiceService {
     final key = _secretKey, ssrc = _ssrc;
     if (udp == null || addr == null || port == null) return;
     if (key == null || ssrc == null) return;
+    var frame = opus;
+    if (_daveVersion > 0) {
+      // E2EE call: a frame we can't encrypt yet is dropped, never sent plain.
+      final dave = _dave;
+      final enc = dave != null && dave.canEncrypt ? dave.encryptOpus(opus) : null;
+      if (enc == null) return;
+      frame = enc;
+    }
     final pkt = buildRtpPacket(
-      opus: opus,
+      opus: frame,
       seq: _rtpSeq,
       timestamp: _rtpTs,
       ssrc: ssrc,
@@ -420,6 +569,11 @@ class DiscordVoiceService {
 
   Future<void> disconnect({bool notify = true}) async {
     _stopMic(sendSilence: false);
+    _dave?.dispose();
+    _dave = null;
+    _daveVersion = 0;
+    _externalSender = null;
+    _davePending.clear();
     _secretKey = null;
     _mode = null;
     _udpAddr = null;

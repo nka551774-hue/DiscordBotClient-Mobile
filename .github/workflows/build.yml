@@ -70,6 +70,29 @@ jobs:
           rm -rf twemoji-15.1.0
           ls assets/twemoji | wc -l
 
+      - name: Set up Rust (DAVE voice E2EE)
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/dave_ffi
+
+      - name: Test & build DAVE native lib for Android
+        env:
+          # Android 15+ 16 KB page size support.
+          RUSTFLAGS: "-C link-arg=-Wl,-z,max-page-size=16384"
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          cargo install cargo-ndk --locked
+          cd native/dave_ffi
+          cargo test --release --locked
+          cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -P 21 \
+            -o ../../android/app/src/main/jniLibs build --release --lib --locked
+          ls -lR ../../android/app/src/main/jniLibs
+
       - name: Install Dependencies & Analyze
         run: |
           flutter pub get
@@ -117,6 +140,46 @@ jobs:
           cp twemoji-15.1.0/assets/72x72/*.png assets/twemoji/
           rm -rf twemoji-15.1.0
           ls assets/twemoji | wc -l
+
+      - name: Set up Rust (DAVE voice E2EE)
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add aarch64-apple-ios
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/dave_ffi
+
+      - name: Build DAVE native lib for iOS (DaveNative.xcframework)
+        env:
+          IPHONEOS_DEPLOYMENT_TARGET: "13.0"
+        run: |
+          cd native/dave_ffi
+          cargo build --release --lib --locked --target aarch64-apple-ios
+          FW=build/DaveNative.framework
+          rm -rf build && mkdir -p "$FW"
+          cp target/aarch64-apple-ios/release/libdave_ffi.dylib "$FW/DaveNative"
+          install_name_tool -id @rpath/DaveNative.framework/DaveNative "$FW/DaveNative"
+          python3 - << 'EOF'
+          import plistlib
+          with open("build/DaveNative.framework/Info.plist", "wb") as f:
+              plistlib.dump({
+                  "CFBundleExecutable": "DaveNative",
+                  "CFBundleIdentifier": "io.botclient.mobile.DaveNative",
+                  "CFBundleName": "DaveNative",
+                  "CFBundlePackageType": "FMWK",
+                  "CFBundleShortVersionString": "0.1.0",
+                  "CFBundleVersion": "1",
+                  "CFBundleSupportedPlatforms": ["iPhoneOS"],
+                  "MinimumOSVersion": "13.0",
+              }, f)
+          EOF
+          # Dart looks these up at runtime; fail the build if they were stripped.
+          nm -gU "$FW/DaveNative" | grep -q _dave_session_new
+          rm -rf ../../packages/dave_ffi/ios/DaveNative.xcframework
+          xcodebuild -create-xcframework -framework "$FW" \
+            -output ../../packages/dave_ffi/ios/DaveNative.xcframework
 
       - name: Generate iOS Scaffolding & Configure 120Hz ProMotion + Permissions
         run: |

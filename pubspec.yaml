@@ -20,6 +20,10 @@ dependencies:
   opus_codec: ^3.0.5
   opus_codec_dart: ^3.0.5
   cryptography: ^2.7.0
+  ffi: ^2.1.0
+  # DAVE (Discord voice E2EE): native lib built from native/dave_ffi in CI.
+  dave_ffi:
+    path: packages/dave_ffi
 
 dev_dependencies:
   flutter_test:

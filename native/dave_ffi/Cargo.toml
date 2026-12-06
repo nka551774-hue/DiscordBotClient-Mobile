@@ -1,0 +1,25 @@
+[package]
+name = "dave_ffi"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "C ABI over davey (Discord DAVE E2EE) for the Flutter bot client"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+davey = "=0.2.0"
+
+[dev-dependencies]
+openmls = "0.8.1"
+openmls_basic_credential = "0.5.0"
+openmls_rust_crypto = "0.5.1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+# Keep exported dave_* symbols (Dart looks them up at runtime).
+strip = "debuginfo"

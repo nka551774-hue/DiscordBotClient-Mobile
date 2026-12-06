@@ -7,12 +7,16 @@ build/
 .metadata
 
 # Platform generated folders (generated cleanly in CI if absent)
-android/
-ios/
-linux/
-macos/
-web/
-windows/
+/android/
+/ios/
+/linux/
+/macos/
+/web/
+/windows/
+
+# Rust build output; the DAVE xcframework is built in CI
+native/dave_ffi/target/
+*.xcframework/
 
 # Local downloaded release binaries
 releases/

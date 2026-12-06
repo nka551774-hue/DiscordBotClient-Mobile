@@ -1964,7 +1964,7 @@ class BotClientController extends ChangeNotifier with WidgetsBindingObserver {
       onClosed: (code) {
         if (code == 4017) {
           voiceNoticeNotifier.value =
-              tr('此頻道需要 DAVE 端對端加密，目前只有舞台頻道能用機器人說話');
+              tr('此頻道需要 DAVE 端對端加密，但加密模組載入失敗');
         }
       },
     );
@@ -2231,6 +2231,7 @@ class BotClientController extends ChangeNotifier with WidgetsBindingObserver {
 
   void _tryConnectVoiceSocket() {
     if (_activeVoiceGuildId == null ||
+        _activeVoiceChannelId == null ||
         _activeAccount == null ||
         _pendingVoiceSessionId == null ||
         _pendingVoiceToken == null ||
@@ -2244,6 +2245,7 @@ class BotClientController extends ChangeNotifier with WidgetsBindingObserver {
       sessionId: _pendingVoiceSessionId!,
       voiceToken: _pendingVoiceToken!,
       endpoint: _pendingVoiceEndpoint!,
+      channelId: _activeVoiceChannelId!,
     ));
     _syncMic();
   }

@@ -1,0 +1,18 @@
+name: dave_ffi
+description: Ships the DAVE (davey) native library to iOS; Android gets it via jniLibs in CI.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      ios:
+        ffiPlugin: true
