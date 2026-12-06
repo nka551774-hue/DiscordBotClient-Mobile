@@ -196,18 +196,18 @@ jobs:
       - name: Create / Update Latest Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.10.21
+          tag_name: v1.10.22
           make_latest: true
-          name: "DiscordBotClient Mobile v1.10.21 (Android APK & iOS IPA)"
+          name: "DiscordBotClient Mobile v1.10.22 (Android APK & iOS IPA)"
           body: |
             ## ⬇️ 下載
-            - **Android（arm64，推薦）**：[DiscordBotClient-arm64-v8a.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.21/DiscordBotClient-arm64-v8a.apk)
-            - **Android（通用版）**：[DiscordBotClient-universal.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.21/DiscordBotClient-universal.apk)
-            - **iOS**：[DiscordBotClient-ios.ipa](https://github.com/${{ github.repository }}/releases/download/v1.10.21/DiscordBotClient-ios.ipa)
+            - **Android（arm64，推薦）**：[DiscordBotClient-arm64-v8a.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.22/DiscordBotClient-arm64-v8a.apk)
+            - **Android（通用版）**：[DiscordBotClient-universal.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.22/DiscordBotClient-universal.apk)
+            - **iOS**：[DiscordBotClient-ios.ipa](https://github.com/${{ github.repository }}/releases/download/v1.10.22/DiscordBotClient-ios.ipa)
 
-            ### v1.10.21 更新內容
-            - **官方互動動畫**：所有動畫改用官方 Discord 的彈簧參數（取自官方 app）：左右滑動切換畫面帶手勢速度、所有底部選單彈出、伺服器列圖示變形與白條、上方通知卡、語音說話綠框。
-            - **點擊與頁面**：移除 Android 水波紋改為 iOS 風格按下反白；設定等頁面改為 iOS 推入動畫，可從左邊緣滑動返回。
+            ### v1.10.22 更新內容
+            - **移除「訊息」分頁**：底部恢復為「伺服器 / 通知 / 你」，私訊從伺服器列最上方的私訊按鈕進入。
+            - **修正畫面邊緣露出**：打開頻道時左邊不再露出前一個畫面，滑開頻道時右邊不再漏出一條，上下維持滿版。
 
           files: release-assets/*
           draft: false
