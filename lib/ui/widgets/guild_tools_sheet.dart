@@ -696,9 +696,10 @@ class _ChannelDetailsSidePanelState extends State<ChannelDetailsSidePanel> {
                 ),
               ),
             ],
-            const SizedBox(height: 16),
+            // ChannelDetailsConstants: top margin 24, margin 16, body 20.
+            const SizedBox(height: 24),
             headerIcon,
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
@@ -709,24 +710,26 @@ class _ChannelDetailsSidePanelState extends State<ChannelDetailsSidePanel> {
                 style: TextStyle(
                   color: p.textPrimary,
                   fontSize: 20,
-                  fontWeight: FontWeight.w800,
+                  height: 24 / 20,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
             if (subtitle.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 3, 24, 0),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                 child: Text(
                   subtitle,
                   textAlign: TextAlign.center,
-                  maxLines: 2,
+                  maxLines: 3, // CHANNEL_TOPIC_LINE_CLAMP
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: p.textMuted, fontSize: 13),
+                  style: TextStyle(
+                      color: p.textMuted, fontSize: 14, height: 18 / 14),
                 ),
               ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
