@@ -1957,8 +1957,25 @@ class BotClientController extends ChangeNotifier with WidgetsBindingObserver {
           notifyListeners();
         }
       },
+      onMicFailed: () {
+        voiceNoticeNotifier.value = tr('無法使用麥克風，請在系統設定允許麥克風權限');
+        if (!_selfMute) toggleVoiceMute();
+      },
+      onClosed: (code) {
+        if (code == 4017) {
+          voiceNoticeNotifier.value =
+              tr('此頻道需要 DAVE 端對端加密，目前只有舞台頻道能用機器人說話');
+        }
+      },
     );
   }
+
+  /// One-shot voice notices (mic denied, DAVE required) for the UI to toast.
+  final ValueNotifier<String?> voiceNoticeNotifier =
+      ValueNotifier<String?>(null);
+
+  void _syncMic() => _voiceService?.setMicEnabled(
+      _activeVoiceChannelId != null && !_selfMute && !_selfDeaf);
 
   Future<void> joinVoiceChannel(
     String guildId,
@@ -2023,6 +2040,7 @@ class BotClientController extends ChangeNotifier with WidgetsBindingObserver {
       selfMute: _selfMute,
       selfDeaf: _selfDeaf,
     );
+    _syncMic();
     notifyListeners();
   }
 
@@ -2043,6 +2061,7 @@ class BotClientController extends ChangeNotifier with WidgetsBindingObserver {
       selfMute: _selfMute,
       selfDeaf: _selfDeaf,
     );
+    _syncMic();
     notifyListeners();
   }
 
@@ -2063,6 +2082,7 @@ class BotClientController extends ChangeNotifier with WidgetsBindingObserver {
       selfMute: _selfMute,
       selfDeaf: _selfDeaf,
     );
+    _syncMic();
     notifyListeners();
   }
 
@@ -2196,6 +2216,7 @@ class BotClientController extends ChangeNotifier with WidgetsBindingObserver {
         selfMute: false,
         selfDeaf: false,
       );
+      _syncMic();
       notifyListeners();
       await Future<void>.delayed(const Duration(milliseconds: 220));
     }
@@ -2224,6 +2245,7 @@ class BotClientController extends ChangeNotifier with WidgetsBindingObserver {
       voiceToken: _pendingVoiceToken!,
       endpoint: _pendingVoiceEndpoint!,
     ));
+    _syncMic();
   }
 
   Future<void> updateEcoSettings(
@@ -2336,6 +2358,7 @@ class BotClientController extends ChangeNotifier with WidgetsBindingObserver {
               _voiceStateConfirmed = true;
               _selfMute = vs.selfMute;
               _selfDeaf = vs.selfDeaf;
+              _syncMic();
               if (vs.sessionId.isNotEmpty) {
                 final sessionChanged = _pendingVoiceSessionId != vs.sessionId;
                 _pendingVoiceSessionId = vs.sessionId;
@@ -2712,6 +2735,7 @@ class BotClientController extends ChangeNotifier with WidgetsBindingObserver {
     speakingUserIdsNotifier.dispose();
     gatewayEventsCountNotifier.dispose();
     presenceRevisionNotifier.dispose();
+    voiceNoticeNotifier.dispose();
     messagesNotifier.dispose();
     loadingMessagesNotifier.dispose();
     typingBannerNotifier.dispose();

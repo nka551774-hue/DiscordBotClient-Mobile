@@ -50,6 +50,13 @@ jobs:
                   '<uses-permission android:name="android.permission.INTERNET"/>\n    <application',
                   1,
               )
+          for perm in ("RECORD_AUDIO", "MODIFY_AUDIO_SETTINGS"):
+              if f"android.permission.{perm}" not in text:
+                  text = text.replace(
+                      "<application",
+                      f'<uses-permission android:name="android.permission.{perm}"/>\n    <application',
+                      1,
+                  )
           text = text.replace('android:label="discord_bot_client"', 'android:label="DiscordBotClient"')
           manifest.write_text(text, encoding="utf-8")
           EOF
@@ -129,6 +136,8 @@ jobs:
           pl["CADisableMinimumFrameDurationOnPhone"] = True
           pl["NSPhotoLibraryUsageDescription"] = "允許選擇相簿圖片作為機器人訊息附件上傳至 Discord 頻道。"
           pl["NSCameraUsageDescription"] = "允許拍攝照片作為機器人訊息附件上傳。"
+          pl["NSMicrophoneUsageDescription"] = "允許使用麥克風，讓機器人在語音頻道用你的聲音說話。"
+          pl["UIBackgroundModes"] = sorted(set(pl.get("UIBackgroundModes", [])) | {"audio"})
 
           with plist_path.open("wb") as f:
               plistlib.dump(pl, f)

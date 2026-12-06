@@ -3,6 +3,11 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:cryptography/cryptography.dart' show SecretKeyData;
+import 'package:cryptography/dart.dart' show DartAesGcm;
+
+import 'voice_mic_sender.dart';
+
 /// Connects to Discord's Voice Gateway v8 (`wss://<endpoint>/?v=8`) + UDP IP Discovery
 /// to maintain an active Voice session, measure live Voice RTT ping (ms),
 /// and stream real-time Opcode 5 SPEAKING events (green speaking ring around avatars!).
@@ -10,6 +15,12 @@ class DiscordVoiceService {
   final void Function(String userId, bool speaking) onSpeakingChanged;
   final void Function(int? pingMs) onVoicePingUpdated;
   final void Function(bool connected) onConnectionChanged;
+
+  /// Mic couldn't start (permission denied, no recorder): caller re-mutes.
+  final void Function()? onMicFailed;
+
+  /// Voice socket closed by Discord with [code] (4017 = DAVE E2EE required).
+  final void Function(int? code)? onClosed;
 
   WebSocket? _ws;
   StreamSubscription<dynamic>? _wsSub;
@@ -33,10 +44,25 @@ class DiscordVoiceService {
 
   final Map<int, String> _ssrcToUserId = <int, String>{};
 
+  // Outgoing audio (only aead_aes256_gcm_rtpsize is implemented for sending).
+  static const String sendMode = 'aead_aes256_gcm_rtpsize';
+  static final DartAesGcm _aes = DartAesGcm.with256bits();
+  InternetAddress? _udpAddr;
+  int? _udpPort;
+  SecretKeyData? _secretKey;
+  String? _mode;
+  int _rtpSeq = 0;
+  int _rtpTs = 0;
+  int _nonce = 0;
+  bool _micWanted = false;
+  VoiceMicSender? _mic;
+
   DiscordVoiceService({
     required this.onSpeakingChanged,
     required this.onVoicePingUpdated,
     required this.onConnectionChanged,
+    this.onMicFailed,
+    this.onClosed,
   });
 
   Future<void> connect({
@@ -60,12 +86,17 @@ class DiscordVoiceService {
     _ssrcToUserId.clear();
 
     try {
-      _ws = await WebSocket.connect('wss://$_endpoint/?v=8')
+      final ws = await WebSocket.connect('wss://$_endpoint/?v=8')
           .timeout(const Duration(seconds: 12));
-      _wsSub = _ws!.listen(
+      _ws = ws;
+      _wsSub = ws.listen(
         _onFrame,
         onError: (_) => onConnectionChanged(false),
-        onDone: () => onConnectionChanged(false),
+        onDone: () {
+          _syncMic(forceOff: true);
+          onConnectionChanged(false);
+          onClosed?.call(ws.closeCode);
+        },
         cancelOnError: true,
       );
     } catch (_) {
@@ -119,6 +150,16 @@ class DiscordVoiceService {
         break;
 
       case 4: // SESSION_DESCRIPTION
+        if (d is Map<String, dynamic> && d['secret_key'] is List) {
+          _secretKey = SecretKeyData((d['secret_key'] as List)
+              .map((e) => (e as num).toInt())
+              .toList());
+          _mode = d['mode']?.toString();
+        }
+        onConnectionChanged(true);
+        _syncMic();
+        break;
+
       case 9: // RESUMED
         onConnectionChanged(true);
         break;
@@ -205,10 +246,14 @@ class DiscordVoiceService {
       final targetAddr = InternetAddress.tryParse(serverIp);
       if (targetAddr == null) return;
 
+      _udpAddr = targetAddr;
+      _udpPort = serverPort;
       _udp = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
       _udpSub = _udp!.listen((event) {
-        if (event == RawSocketEvent.read && !_protocolSelected) {
-          final dg = _udp?.receive();
+        if (event != RawSocketEvent.read) return;
+        // Always drain; incoming voice from others is ignored for now.
+        final dg = _udp?.receive();
+        if (!_protocolSelected) {
           if (dg != null && dg.data.length >= 74) {
             _handleIpDiscoveryResponse(dg.data, availableModes);
           }
@@ -241,10 +286,11 @@ class DiscordVoiceService {
     final discoveredPort =
         ByteData.sublistView(data).getUint16(72, Endian.big);
 
-    String chosenMode = 'aead_xchacha20_poly1305_rtpsize';
+    // AES-256-GCM first: it's the mode the mic sender implements.
+    String chosenMode = sendMode;
     if (!availableModes.contains(chosenMode)) {
-      if (availableModes.contains('aead_aes256_gcm_rtpsize')) {
-        chosenMode = 'aead_aes256_gcm_rtpsize';
+      if (availableModes.contains('aead_xchacha20_poly1305_rtpsize')) {
+        chosenMode = 'aead_xchacha20_poly1305_rtpsize';
       } else if (availableModes.isNotEmpty) {
         chosenMode = availableModes.first;
       }
@@ -264,6 +310,108 @@ class DiscordVoiceService {
     });
   }
 
+  /// Transmit the phone mic while [on] (joined and not self-muted/deafened).
+  void setMicEnabled(bool on) {
+    _micWanted = on;
+    _syncMic();
+  }
+
+  void _syncMic({bool forceOff = false}) {
+    // shortcut: no DAVE (E2EE) yet, so Discord only accepts this where it
+    // doesn't require DAVE (Stage channels); phase 2 adds libdave.
+    final ready = !forceOff &&
+        _micWanted &&
+        !_disposed &&
+        _secretKey != null &&
+        _mode == sendMode &&
+        _udp != null &&
+        _ssrc != null;
+    if (ready && _mic == null) {
+      final mic = VoiceMicSender(_sendOpus);
+      _mic = mic;
+      _sendJson({
+        'op': 5,
+        'd': {'speaking': 1, 'delay': 0, 'ssrc': _ssrc},
+      });
+      mic.start().catchError((Object _) {
+        if (_mic == mic) {
+          _micWanted = false;
+          _stopMic(sendSilence: false);
+          onMicFailed?.call();
+        }
+      });
+    } else if (!ready && _mic != null) {
+      _stopMic(sendSilence: !forceOff);
+    }
+  }
+
+  void _stopMic({required bool sendSilence}) {
+    final mic = _mic;
+    _mic = null;
+    if (mic == null) return;
+    unawaited(mic.stop());
+    if (sendSilence) {
+      // Five Opus silence frames stop receivers interpolating the last sound.
+      for (var i = 0; i < 5; i++) {
+        _sendOpus(Uint8List.fromList(const [0xF8, 0xFF, 0xFE]));
+      }
+      _sendJson({
+        'op': 5,
+        'd': {'speaking': 0, 'delay': 0, 'ssrc': _ssrc},
+      });
+    }
+  }
+
+  void _sendOpus(Uint8List opus) {
+    final udp = _udp, addr = _udpAddr, port = _udpPort;
+    final key = _secretKey, ssrc = _ssrc;
+    if (udp == null || addr == null || port == null) return;
+    if (key == null || ssrc == null) return;
+    final pkt = buildRtpPacket(
+      opus: opus,
+      seq: _rtpSeq,
+      timestamp: _rtpTs,
+      ssrc: ssrc,
+      nonce: _nonce,
+      key: key,
+    );
+    _rtpSeq = (_rtpSeq + 1) & 0xFFFF;
+    _rtpTs = (_rtpTs + 960) & 0xFFFFFFFF;
+    _nonce = (_nonce + 1) & 0xFFFFFFFF;
+    try {
+      udp.send(pkt, addr, port);
+    } catch (_) {}
+  }
+
+  /// RTP packet for aead_aes256_gcm_rtpsize: 12-byte header (also the AAD),
+  /// ciphertext + 16-byte tag, then the 4-byte big-endian nonce counter.
+  static Uint8List buildRtpPacket({
+    required Uint8List opus,
+    required int seq,
+    required int timestamp,
+    required int ssrc,
+    required int nonce,
+    required SecretKeyData key,
+  }) {
+    final header = Uint8List(12);
+    final h = ByteData.sublistView(header);
+    header[0] = 0x80;
+    header[1] = 0x78;
+    h.setUint16(2, seq & 0xFFFF);
+    h.setUint32(4, timestamp & 0xFFFFFFFF);
+    h.setUint32(8, ssrc);
+    final fullNonce = Uint8List(12);
+    ByteData.sublistView(fullNonce).setUint32(0, nonce & 0xFFFFFFFF);
+    final box = _aes.encryptSync(opus,
+        secretKeyData: key, nonce: fullNonce, aad: header);
+    return (BytesBuilder(copy: false)
+          ..add(header)
+          ..add(box.cipherText)
+          ..add(box.mac.bytes)
+          ..add(Uint8List.sublistView(fullNonce, 0, 4)))
+        .takeBytes();
+  }
+
   void _sendJson(Map<String, dynamic> payload) {
     try {
       _ws?.add(jsonEncode(payload));
@@ -271,6 +419,14 @@ class DiscordVoiceService {
   }
 
   Future<void> disconnect({bool notify = true}) async {
+    _stopMic(sendSilence: false);
+    _secretKey = null;
+    _mode = null;
+    _udpAddr = null;
+    _udpPort = null;
+    _rtpSeq = 0;
+    _rtpTs = 0;
+    _nonce = 0;
     _heartbeatTimer?.cancel();
     _heartbeatTimer = null;
     await _udpSub?.cancel();

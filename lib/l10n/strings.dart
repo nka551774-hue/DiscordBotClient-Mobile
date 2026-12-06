@@ -48,6 +48,8 @@ String trf(String zhTemplate, List<Object?> args) {
 }
 
 const Map<String, String> _en = {
+  '無法使用麥克風，請在系統設定允許麥克風權限': 'Microphone unavailable. Allow microphone access in system settings.',
+  '此頻道需要 DAVE 端對端加密，目前只有舞台頻道能用機器人說話': 'This channel requires DAVE end-to-end encryption. For now the bot can only speak in Stage channels.',
   '表情符號': 'Emoji',
   '最近使用': 'Frequently Used',
   '膚色': 'Skin Tone',
@@ -502,6 +504,8 @@ const Map<String, String> _en = {
 };
 
 const Map<String, String> _ja = {
+  '無法使用麥克風，請在系統設定允許麥克風權限': 'マイクを使用できません。システム設定でマイクへのアクセスを許可してください。',
+  '此頻道需要 DAVE 端對端加密，目前只有舞台頻道能用機器人說話': 'このチャンネルには DAVE エンドツーエンド暗号化が必要です。現在、ボットが話せるのはステージチャンネルのみです。',
   '表情符號': '絵文字',
   '最近使用': 'よく使う絵文字',
   '膚色': '肌の色',

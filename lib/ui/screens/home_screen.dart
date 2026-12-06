@@ -53,10 +53,20 @@ class _HomeScreenState extends State<HomeScreen>
       value: -1.0,
     );
     widget.controller.setActivelyViewingChat(false);
+    widget.controller.voiceNoticeNotifier.addListener(_onVoiceNotice);
+  }
+
+  void _onVoiceNotice() {
+    final n = widget.controller.voiceNoticeNotifier;
+    final msg = n.value;
+    if (msg == null || !mounted) return;
+    n.value = null;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
   @override
   void dispose() {
+    widget.controller.voiceNoticeNotifier.removeListener(_onVoiceNotice);
     _panelCtrl.dispose();
     _dmSearchCtrl.dispose();
     super.dispose();
