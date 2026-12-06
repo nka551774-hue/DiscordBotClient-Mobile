@@ -196,20 +196,18 @@ jobs:
       - name: Create / Update Latest Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.10.20
+          tag_name: v1.10.21
           make_latest: true
-          name: "DiscordBotClient Mobile v1.10.20 (Android APK & iOS IPA)"
+          name: "DiscordBotClient Mobile v1.10.21 (Android APK & iOS IPA)"
           body: |
             ## ⬇️ 下載
-            - **Android（arm64，推薦）**：[DiscordBotClient-arm64-v8a.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.20/DiscordBotClient-arm64-v8a.apk)
-            - **Android（通用版）**：[DiscordBotClient-universal.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.20/DiscordBotClient-universal.apk)
-            - **iOS**：[DiscordBotClient-ios.ipa](https://github.com/${{ github.repository }}/releases/download/v1.10.20/DiscordBotClient-ios.ipa)
+            - **Android（arm64，推薦）**：[DiscordBotClient-arm64-v8a.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.21/DiscordBotClient-arm64-v8a.apk)
+            - **Android（通用版）**：[DiscordBotClient-universal.apk](https://github.com/${{ github.repository }}/releases/download/v1.10.21/DiscordBotClient-universal.apk)
+            - **iOS**：[DiscordBotClient-ios.ipa](https://github.com/${{ github.repository }}/releases/download/v1.10.21/DiscordBotClient-ios.ipa)
 
-            ### v1.10.20 更新內容
-            - **選單與設定**：長按選單、訊息選單與設定頁改用官方列表樣式：列高 60、內距 12、圖示 32、文字 16pt 半粗體、分隔線縮排 56、卡片圓角 16。
-            - **成員列表**：依官方數值，分組間距 24、標題 14pt 半粗體、名稱 16pt 半粗體、頭像 32。
-            - **頻道詳情**：依官方間距（上方 24、左右 16、按鈕列上方 20），頻道主題最多顯示 3 行。
-            - **發佈方式**：之後只在需要時才發佈新版本。
+            ### v1.10.21 更新內容
+            - **官方互動動畫**：所有動畫改用官方 Discord 的彈簧參數（取自官方 app）：左右滑動切換畫面帶手勢速度、所有底部選單彈出、伺服器列圖示變形與白條、上方通知卡、語音說話綠框。
+            - **點擊與頁面**：移除 Android 水波紋改為 iOS 風格按下反白；設定等頁面改為 iOS 推入動畫，可從左邊緣滑動返回。
 
           files: release-assets/*
           draft: false
