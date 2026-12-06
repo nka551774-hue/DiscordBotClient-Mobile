@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/discord_models.dart';
 import '../../state/bot_client_controller.dart';
+import '../theme/discord_motion.dart';
 
 /// Official mobile in-app notification: a card that slides down from the top
 /// for a new DM or mention, auto-hides after a few seconds, tap to open,
@@ -77,8 +78,9 @@ class _InAppNotificationBannerState extends State<InAppNotificationBanner> {
         : '${guild.name} · #${channel?.name ?? ''}';
 
     return AnimatedPositioned(
-      duration: const Duration(milliseconds: 260),
-      curve: Curves.easeOutCubic,
+      // Official UI_SHOW_HIDE_PHYSICS.
+      duration: uiShowHideCurve.duration,
+      curve: uiShowHideCurve,
       top: _visible ? top : -140,
       left: 8,
       right: 8,

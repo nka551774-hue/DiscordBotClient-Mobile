@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/strings.dart';
+import '../theme/discord_motion.dart';
 
 class MediaViewerItem {
   /// Image shown in the viewer.
@@ -126,6 +127,7 @@ class _MediaViewerPageState extends State<_MediaViewerPage> {
     final item = widget.items[_index];
     final link = item.originalUrl ?? item.url;
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       backgroundColor: const Color(0xFF232428),
       builder: (ctx) => SafeArea(

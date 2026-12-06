@@ -17,6 +17,7 @@ import '../widgets/user_profile_sheet.dart';
 import '../widgets/vencord_sheets.dart';
 import '../widgets/voice_channel_sheet.dart';
 import '../../l10n/strings.dart';
+import '../theme/discord_motion.dart';
 
 /// Authentic 2025/2026 Discord Mobile 3-Panel Gesture Architecture:
 /// - Panel -1.0 (Left): Server Rail + Channel/DM List + Clean Solid Floating You Bar
@@ -61,14 +62,12 @@ class _HomeScreenState extends State<HomeScreen>
     super.dispose();
   }
 
-  void _animateToPanel(double target) {
+  /// Official MODE_CHANGE_PHYSICS spring; keeps the fling [velocity].
+  void _animateToPanel(double target, {double velocity = 0}) {
     final clamped = target.clamp(-1.0, 1.0);
     widget.controller.setActivelyViewingChat(clamped == 0.0);
-    _panelCtrl.animateTo(
-      clamped,
-      duration: const Duration(milliseconds: 240),
-      curve: Curves.easeOutCubic,
-    );
+    springTo(_panelCtrl, clamped, DiscordSprings.modeChange,
+        velocity: velocity);
   }
 
   void _openChannelChat(String channelId, {String? guildId}) {
@@ -191,6 +190,7 @@ class _HomeScreenState extends State<HomeScreen>
     bool opening = false;
 
     await showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       isScrollControlled: true,
       builder: (ctx) {
@@ -429,6 +429,7 @@ class _HomeScreenState extends State<HomeScreen>
   /// Official channel details page (tap channel name / members icon).
   void _openChannelDetailsSheet(DiscordPalette p) {
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -462,6 +463,7 @@ class _HomeScreenState extends State<HomeScreen>
     if (ch == null || rest == null) return;
 
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       isScrollControlled: true,
       builder: (_) => DraggableScrollableSheet(
@@ -705,30 +707,31 @@ class _HomeScreenState extends State<HomeScreen>
                     onHorizontalDragEnd: (details) {
                       final vx = details.primaryVelocity ?? 0;
                       final cur = _panelCtrl.value;
+                      final v = -vx / w;
                       if (vx < -480) {
                         // Fast swipe left
                         if (cur < -0.15 && ctrl.selectedChannel != null) {
-                          _animateToPanel(0.0);
+                          _animateToPanel(0.0, velocity: v);
                         } else if (cur >= -0.15) {
-                          _animateToPanel(0.0);
+                          _animateToPanel(0.0, velocity: v);
                         } else {
-                          _animateToPanel(-1.0);
+                          _animateToPanel(-1.0, velocity: v);
                         }
                       } else if (vx > 480) {
                         // Fast swipe right
                         if (cur > 0.15) {
-                          _animateToPanel(0.0);
+                          _animateToPanel(0.0, velocity: v);
                         } else {
-                          _animateToPanel(-1.0);
+                          _animateToPanel(-1.0, velocity: v);
                         }
                       } else {
                         // Snap to nearest panel
                         if (cur < -0.45) {
-                          _animateToPanel(-1.0);
+                          _animateToPanel(-1.0, velocity: v);
                         } else if (cur > 0.42) {
-                          _animateToPanel(0.0);
+                          _animateToPanel(0.0, velocity: v);
                         } else {
-                          _animateToPanel(0.0);
+                          _animateToPanel(0.0, velocity: v);
                         }
                       }
                     },
@@ -865,6 +868,7 @@ class _HomeScreenState extends State<HomeScreen>
     required List<List<(IconData, String, VoidCallback, bool)>> groups,
   }) {
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       backgroundColor: p.profileBg,
       isScrollControlled: true,
@@ -1123,7 +1127,8 @@ class _HomeScreenState extends State<HomeScreen>
                         child: Row(
                           children: [
                             AnimatedContainer(
-                              duration: const Duration(milliseconds: 160),
+                              duration: folderCurve.duration,
+                              curve: folderCurve,
                               width: 4,
                               height: isDmMode
                                   ? 32
@@ -1216,7 +1221,8 @@ class _HomeScreenState extends State<HomeScreen>
                           child: Row(
                             children: [
                               AnimatedContainer(
-                                duration: const Duration(milliseconds: 160),
+                                duration: folderCurve.duration,
+                                curve: folderCurve,
                                 width: 4,
                                 height: selected
                                     ? 34
@@ -1232,8 +1238,8 @@ class _HomeScreenState extends State<HomeScreen>
                                 clipBehavior: Clip.none,
                                 children: [
                               AnimatedContainer(
-                                duration: const Duration(milliseconds: 180),
-                                curve: Curves.easeOutCubic,
+                                duration: folderCurve.duration,
+                                curve: folderCurve,
                                 width: 48,
                                 height: 48,
                                 clipBehavior: Clip.antiAlias,
@@ -1559,6 +1565,7 @@ class _HomeScreenState extends State<HomeScreen>
     String q = '';
     final orderedBase = _orderedVisibleGuildChannels(guild, widget.controller);
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
@@ -1642,6 +1649,7 @@ class _HomeScreenState extends State<HomeScreen>
         DiscordPermissions.has(perms, DiscordPermissions.viewAuditLog);
 
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -1785,6 +1793,7 @@ class _HomeScreenState extends State<HomeScreen>
     final rest = widget.controller.rest;
     if (rest == null) return;
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       isScrollControlled: true,
       builder: (_) => DraggableScrollableSheet(
@@ -3190,6 +3199,7 @@ class _DiscordChatPaneState extends State<_DiscordChatPane> {
   void _openEmbedComposer(DiscordPalette p, bool isAdvancedEditor) {
     final ctrl = widget.controller;
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       isScrollControlled: true,
       builder: (_) => EmbedComposerSheet(
@@ -3249,6 +3259,7 @@ class _DiscordChatPaneState extends State<_DiscordChatPane> {
     }
 
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -3982,6 +3993,7 @@ class _DiscordChatPaneState extends State<_DiscordChatPane> {
                                       return;
                                     }
                                     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
                                       context: context,
                                       isScrollControlled: true,
                                       builder: (_) => EmbedComposerSheet(

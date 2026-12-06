@@ -12,6 +12,7 @@ import 'media_viewer.dart';
 import 'message_components.dart';
 import 'vencord_sheets.dart';
 import '../../l10n/strings.dart';
+import '../theme/discord_motion.dart';
 
 class MessageTile extends StatefulWidget {
   final BotClientController controller;
@@ -186,6 +187,7 @@ class _MessageTileState extends State<MessageTile> {
     const quickEmojis = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
 
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       isScrollControlled: true,
       constraints: BoxConstraints(

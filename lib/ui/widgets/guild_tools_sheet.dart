@@ -11,6 +11,7 @@ import 'member_moderation.dart';
 import 'user_profile_sheet.dart';
 import 'vencord_sheets.dart';
 import '../../l10n/strings.dart';
+import '../theme/discord_motion.dart';
 
 /// Authentic Discord Mobile Right Side-Panel / Drawer:
 /// - Channel Header + Topic
@@ -182,6 +183,7 @@ class _ChannelDetailsSidePanelState extends State<ChannelDetailsSidePanel> {
 
   void _showThreadsSheet(DiscordChannel parentChannel, DiscordPalette p) {
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       isScrollControlled: true,
       builder: (ctx) => DraggableScrollableSheet(
@@ -353,6 +355,7 @@ class _ChannelDetailsSidePanelState extends State<ChannelDetailsSidePanel> {
   void _showLocalSearch(DiscordPalette p) {
     String q = '';
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(

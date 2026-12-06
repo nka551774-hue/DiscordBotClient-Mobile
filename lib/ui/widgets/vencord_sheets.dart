@@ -11,6 +11,7 @@ import '../theme/app_theme.dart';
 import 'discord_markdown.dart';
 import 'user_profile_sheet.dart';
 import '../../l10n/strings.dart';
+import '../theme/discord_motion.dart';
 
 // ============================================================================
 // 1. Vencord Settings Screen (Plugins / Themes & QuickCSS / Backup & Restore)
@@ -69,6 +70,7 @@ class _VencordSettingsScreenState extends State<VencordSettingsScreen>
     String? errText;
 
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
@@ -224,6 +226,7 @@ class _VencordSettingsScreenState extends State<VencordSettingsScreen>
     }
 
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
@@ -443,6 +446,7 @@ class _VencordSettingsScreenState extends State<VencordSettingsScreen>
     bool isRegex = false;
 
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
@@ -1103,6 +1107,7 @@ void showVencordRawModal(
       const JsonEncoder.withIndent('  ').convert(sortKeys ? sortObj(data) : data);
 
   showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
     context: context,
     isScrollControlled: true,
     builder: (ctx) => DraggableScrollableSheet(
@@ -1191,6 +1196,7 @@ void showVencordPermissionsModal(
       DiscordPermissions.has(permissions, DiscordPermissions.administrator);
 
   showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
     context: context,
     isScrollControlled: true,
     builder: (_) => DraggableScrollableSheet(
@@ -1368,6 +1374,7 @@ void showWhoReactedSheet(
   if (rest == null) return;
 
   showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
     context: context,
     isScrollControlled: true,
     builder: (ctx) => DraggableScrollableSheet(
@@ -1476,6 +1483,7 @@ void showDiscordEmojiPickerSheet(
   bool forReaction = false,
 }) {
   showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
     context: context,
     isScrollControlled: true,
     builder: (_) => _DiscordEmojiPickerSheet(
@@ -2130,6 +2138,7 @@ void showTimestampPickerSheet(
   ];
 
   showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setM) {

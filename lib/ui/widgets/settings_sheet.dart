@@ -8,6 +8,7 @@ import 'discord_icons.dart';
 import 'vencord_sheets.dart';
 import '../../l10n/strings.dart';
 import 'user_profile_sheet.dart';
+import '../theme/discord_motion.dart';
 
 /// Clean, authentic Discord Mobile "You" Profile Modal Sheet —
 /// renders ONLY real account data (real banner/accentColor, real Discord badges
@@ -18,6 +19,7 @@ void showYouProfileModal(
   BotClientController controller,
 ) {
   showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -612,6 +614,7 @@ class DiscordSettingsScreen extends StatelessWidget {
                   trailing: Icon(Icons.chevron_right_rounded,
                       color: p.textMuted),
                   onTap: () => showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
                     context: context,
                     builder: (ctx) => SafeArea(
                       child: Column(
@@ -650,6 +653,7 @@ class DiscordSettingsScreen extends StatelessWidget {
                   trailing: Icon(Icons.chevron_right_rounded,
                       color: p.textMuted),
                   onTap: () => showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
                     context: context,
                     builder: (ctx) => SafeArea(
                       child: Column(
@@ -874,6 +878,7 @@ void showDiscordStatusSheet(
   int activityType = controller.botActivityType;
 
   showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
     context: context,
     isScrollControlled: true,
     builder: (ctx) {
@@ -1064,6 +1069,7 @@ void showSwitchAccountsSheet(
 ) {
   final p = DiscordPalette(oled: controller.ecoSettings.oledBlackMode);
   showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
     context: context,
     builder: (ctx) {
       return SafeArea(

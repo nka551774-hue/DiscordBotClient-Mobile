@@ -5,6 +5,7 @@ import '../../models/discord_models.dart';
 import '../../state/bot_client_controller.dart';
 import '../theme/app_theme.dart';
 import '../../l10n/strings.dart';
+import '../theme/discord_motion.dart';
 
 int _topRolePosition(DiscordGuild guild, List<String> roleIds) {
   var top = 0;
@@ -90,6 +91,7 @@ Future<Duration?> _pickTimeout(BuildContext context, DiscordPalette p) {
     (tr('1 週'), Duration(days: 7)),
   ];
   return showModalBottomSheet<Duration>(
+      sheetAnimationStyle: discordSheetAnimation,
     context: context,
     builder: (ctx) => SafeArea(
       child: Padding(
@@ -266,6 +268,7 @@ void showMemberActionsSheet(
 }) {
   final name = member?.effectiveName ?? user.displayName;
   showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
     context: context,
     builder: (menuCtx) => SafeArea(
       child: Padding(

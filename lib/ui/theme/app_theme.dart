@@ -152,6 +152,13 @@ ThemeData buildAppTheme({required bool oledBlack}) {
       contentTextStyle: TextStyle(color: p.textPrimary),
       behavior: SnackBarBehavior.floating,
     ),
+    splashFactory: NoSplash.splashFactory,
+    highlightColor: p.selectedChannelBg,
+    // StackNavigationAnimationSettings: simple_push + full-screen back gesture.
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+    }),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: p.profileBg,
       modalBackgroundColor: p.profileBg,

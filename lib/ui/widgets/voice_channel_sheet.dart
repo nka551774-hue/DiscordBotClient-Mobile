@@ -8,6 +8,7 @@ import '../../state/bot_client_controller.dart';
 import '../theme/app_theme.dart';
 import 'user_profile_sheet.dart';
 import '../../l10n/strings.dart';
+import '../theme/discord_motion.dart';
 
 /// Opens the authentic Discord Mobile Voice Channel Sheet:
 /// - When NOT connected to [channel]: displays the "Join Voice" preview sheet
@@ -25,6 +26,7 @@ Future<void> showVoiceChannelSheet(
   VoidCallback? onNavigateToDm,
 }) async {
   await showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -105,6 +107,7 @@ class _VoiceChannelSheetContentState extends State<_VoiceChannelSheetContent> {
     DiscordChannel channel,
   ) {
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -773,7 +776,9 @@ class _VoiceChannelSheetContentState extends State<_VoiceChannelSheetContent> {
       child: ValueListenableBuilder<Color?>(
         valueListenable: _dominantColor(ctrl, who.avatar),
         builder: (_, tint, child) => AnimatedContainer(
-        duration: const Duration(milliseconds: 140),
+        // Official SPEAKING_PHYSICS for the speaking ring.
+        duration: speakingCurve.duration,
+        curve: speakingCurve,
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: (tint ?? const Color(0xFF4D505B)).withAlpha(82),
@@ -906,6 +911,7 @@ class _VoiceChannelSheetContentState extends State<_VoiceChannelSheetContent> {
     DiscordChannel channel,
   ) {
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       builder: (ctx) => SafeArea(
         child: Padding(

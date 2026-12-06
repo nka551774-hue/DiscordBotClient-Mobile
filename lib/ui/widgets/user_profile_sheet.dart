@@ -9,6 +9,7 @@ import 'member_moderation.dart';
 import 'settings_sheet.dart';
 import 'vencord_sheets.dart';
 import '../../l10n/strings.dart';
+import '../theme/discord_motion.dart';
 
 /// Opens the authentic 2025/2026 Discord Mobile User Profile Modal Sheet
 /// for any user or bot (in Guild channels, Direct Messages, Member List, or Voice Rooms).
@@ -21,6 +22,7 @@ Future<void> showUserProfileSheet(
   VoidCallback? onNavigateToDm,
 }) async {
   await showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -210,6 +212,7 @@ class _DiscordUserProfileModalState extends State<_DiscordUserProfileModal> {
     required DiscordGuild? guild,
   }) {
     showModalBottomSheet<void>(
+      sheetAnimationStyle: discordSheetAnimation,
       context: context,
       builder: (menuCtx) => SafeArea(
         child: Padding(
