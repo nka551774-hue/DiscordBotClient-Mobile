@@ -4,6 +4,11 @@ on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish a GitHub Release (only when asked)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -172,6 +177,8 @@ jobs:
   publish-release:
     name: Publish APK & IPA Release
     needs: [ build-android, build-ios ]
+    # Releases are published only on a manual run with release=true.
+    if: github.event_name == 'workflow_dispatch' && inputs.release
     runs-on: ubuntu-latest
     steps:
       - name: Download Android APK Artifacts
