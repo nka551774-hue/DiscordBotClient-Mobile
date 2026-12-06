@@ -120,6 +120,8 @@ jobs:
 
       - name: Generate iOS Scaffolding & Configure 120Hz ProMotion + Permissions
         run: |
+          # opus_codec_ios's Package.swift points outside its root (SPM rejects it); its podspec works.
+          flutter config --no-enable-swift-package-manager
           flutter create --platforms=ios --org io.botclient.mobile --project-name discord_bot_client .
           rm -f test/widget_test.dart
           flutter pub get
