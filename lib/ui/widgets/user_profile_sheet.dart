@@ -172,6 +172,17 @@ class _DiscordUserProfileModalState extends State<_DiscordUserProfileModal> {
                 ?.cachedMembers[widget.initialUser.id]
             : null);
     _loadRichProfile();
+    widget.controller.presenceRevisionNotifier.addListener(_onPresence);
+  }
+
+  void _onPresence() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    widget.controller.presenceRevisionNotifier.removeListener(_onPresence);
+    super.dispose();
   }
 
   Future<void> _loadRichProfile() async {
@@ -351,6 +362,12 @@ class _DiscordUserProfileModalState extends State<_DiscordUserProfileModal> {
         _member!.nick!.isNotEmpty &&
         _member!.nick != _user.displayName;
     final pronouns = extras?.pronouns;
+    // Presence needs the GUILD_PRESENCES intent (Settings → Presence Intent).
+    final showStatus = isSelf || ctrl.hasPresenceData;
+    final status = isSelf ? ctrl.botStatus : ctrl.presenceStatusOf(_user.id);
+    final activity = isSelf
+        ? (ctrl.botActivityName.isNotEmpty ? ctrl.botActivityName : null)
+        : ctrl.presenceActivityOf(_user.id);
     final subtitleText = [
       hasDistinctNick ? '${_user.displayName} • ${_user.tag}' : _user.tag,
       if (pronouns != null && pronouns.isNotEmpty) pronouns,
@@ -507,12 +524,12 @@ class _DiscordUserProfileModalState extends State<_DiscordUserProfileModal> {
                                   ),
                                 ),
                               ),
-                            if (isSelf)
+                            if (showStatus)
                               Positioned(
                                 right: 3,
                                 bottom: 3,
                                 child: DiscordStatusBadge(
-                                  status: ctrl.botStatus,
+                                  status: status,
                                   size: 25,
                                   borderColor: sheetBg,
                                   borderWidth: 4.5,
@@ -590,6 +607,15 @@ class _DiscordUserProfileModalState extends State<_DiscordUserProfileModal> {
                         fontSize: 14,
                       ),
                     ),
+                    if (activity != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        activity,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: p.textPrimary, fontSize: 14),
+                      ),
+                    ],
 
                     // Real Discord Badges (ONLY if earned!)
                     if (badges.isNotEmpty) ...[
