@@ -27,6 +27,10 @@ class DiscordSprings {
       SpringDescription(mass: 0.32, stiffness: 300, damping: 10);
 }
 
+/// Reanimated's default rest thresholds (restDisplacementThreshold 0.01,
+/// restSpeedThreshold 2), so springs stop when the official ones do.
+const Tolerance reanimatedRest = Tolerance(distance: 0.01, velocity: 2);
+
 /// A 0→1 spring as a [Curve] plus the time it takes to settle, so springs can
 /// drive widgets that only take (duration, curve): sheets, AnimatedContainer…
 class SpringCurve extends Curve {
@@ -36,7 +40,8 @@ class SpringCurve extends Curve {
 
   SpringCurve(this.spring, {this.clampOvershoot = false});
 
-  SpringSimulation get _sim => SpringSimulation(spring, 0, 1, 0);
+  SpringSimulation get _sim =>
+      SpringSimulation(spring, 0, 1, 0, tolerance: reanimatedRest);
 
   double _settle() {
     final sim = _sim;
@@ -80,7 +85,8 @@ TickerFuture springTo(
   double velocity = 0,
 }) {
   return controller.animateWith(
-    SpringSimulation(spring, controller.value, target, velocity),
+    SpringSimulation(spring, controller.value, target, velocity,
+        tolerance: reanimatedRest),
   );
 }
 

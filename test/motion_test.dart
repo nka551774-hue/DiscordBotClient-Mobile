@@ -20,7 +20,7 @@ void main() {
       expect(curve.transform(0), 0);
       expect(curve.transform(1), 1);
       final sim = SpringSimulation(s, 0, 1, 0);
-      expect(sim.x(curve.settleSeconds), closeTo(1, 0.01));
+      expect(sim.x(curve.settleSeconds), closeTo(1, 0.02));
     }
   });
 }
